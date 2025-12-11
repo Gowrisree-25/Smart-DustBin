@@ -1,0 +1,47 @@
+#include <Servo.h>  
+const int trigPin = 9;   
+const int echoPin = 10;  
+const int servoPin = 3;  
+
+Servo lidServo;          
+
+
+const int openDistance = 20; 
+
+
+long getDistance() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH, 30000); 
+  long distance = duration * 0.034 / 2; // Convert   return distance;
+}
+
+void setup() {
+  Serial.begin(9600);       // For debugging
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  lidServo.attach(servoPin);
+  lidServo.write(0);        // Lid closed position
+  delay(500);
+}
+
+void loop() {
+  long distance = getDistance();
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  if (distance > 0 && distance <= openDistance) {
+    // Open lid
+    lidServo.write(90); // Adjust angle as per your dustbin design
+    delay(3000);        
+    lidServo.write(0);  
+  }
+
+  delay(200); 
+}
